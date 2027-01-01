@@ -1,0 +1,519 @@
+% SPDX-License-Identifier: MIT
+% Copyright (c) 2026 Roger Cooperman and A.E. Petrunina V.V.
+% GitHub: [GITHUB PLACEHOLDER]
+% DOI: [DOI PLACEHOLDER]
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{FFD466}
+\definecolor{teal}{HTML}{F4C456}
+\definecolor{graytext}{HTML}{DAB96D}
+\definecolor{light}{HTML}{241B09}
+\definecolor{bodygold}{HTML}{EED18D}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={A Worked Control for Tier C1: Version 3},pdfauthor={Roger Cooperman and A.E. Petrunina V.V.},pdfsubject={Tier C1 validation protocol, Supplement S1; MIT License},pdfkeywords={MIT, Version 3, lattice Monte Carlo, [GITHUB PLACEHOLDER], [DOI PLACEHOLDER]}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{graytext} XISOSIS | VALIDATION PROTOCOL}
+\rhead{\small\sffamily\color{graytext} SUPPLEMENT S1 | VERSION 3}
+\cfoot{\small\sffamily\color{graytext}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\GitHubPlaceholder}{[GITHUB PLACEHOLDER]}
+\newcommand{\DOIPlaceholder}{[DOI PLACEHOLDER]}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sectionlabel}[1]{\par\medskip{\color{teal}\sffamily\bfseries #1}\par\smallskip}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\GStar}{G^{\ast}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\noteBox}[1]{\par\smallskip\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par\smallskip}
+
+\begin{document}
+\pagecolor{black}\color{bodygold}
+\makeatletter\let\default@color\current@color\makeatother
+\thispagestyle{empty}
+\vspace*{5mm}
+\begin{center}
+{\color{navy}\small\bfseries X I S O S I S \quad\textperiodcentered\quad INSTITUTIONAL RESEARCH PAPER}\\[3pt]
+{\color{graytext}\small\bfseries VALIDATION PROTOCOL \quad\textperiodcentered\quad SUPPLEMENT S1}\\[11mm]
+{\color{navy}\fontsize{20}{25}\selectfont\bfseries
+A WORKED CONTROL FOR TIER C1:\\
+ONE POSITIVE AND TEN NEGATIVE\\
+CONTROLS FOR LATTICE\\
+MONTE CARLO CODES\par}
+\vspace{3mm}
+{\large A revised statistical and structural validation framework at level L2\par}
+\vspace{3mm}
+{\normalsize Supplement to \textit{Testing \emph{A Chebyshev Sum over Odd Prime Powers}: A Ready-to-Run Benchmark Protocol for Monte Carlo and Quantum Simulation Codes} [1].\par}
+\end{center}
+\vspace{4mm}
+{\normalsize\textbf{\color{navy}Abstract.} We extend the Tier C1 validation framework for two-dimensional $\mathbb Z_2$ lattice gauge Monte Carlo codes to one positive and ten negative controls with analytically specified targets or deterministic fault signatures. The revised statistical methodology accounts for finite-block uncertainty, replica dependence, lagged cross-correlation and discrete distributional testing. Four additional controls target higher-order sign dependence (N7), cross-region covariance (N8), incorrect boundary incidence (N9) and violations of local gauge invariance (N10). The N7 mutation preserves all first- and second-order sign moments while changing a specified three-prime joint probability from 1/900 to 1/1800, establishing that marginal and covariance agreement is insufficient to identify the joint distribution. The N8 mutation preserves marginal probabilities while inducing an exact cross-region sign covariance of 1/3. Independent deterministic verification reproduces the analytical scalar targets and exhaustively checks 4,096 reference lattice configurations, 49,152 local action differences and 36,864 vertex gauge transformations. A joint rank-based calibration procedure is specified for nine statistical diagnostics, together with a trace-level reproducibility and independent-verification protocol. The analytical and structural reference checks are complete; the full L2 Monte Carlo calibration, empirical fault-detection probabilities and independent simulation validation remain outstanding.\par}
+\vfill
+\begin{center}
+{\bfseries\color{navy}Evidence status. This is a methodological revision, not an announcement of a completed Version 3 production run. N7--N10 are proposed designs responding to the reader's requested diagnostics; the supplied review excerpt did not include their full original definitions.\par}
+\end{center}
+\vfill
+\begin{center}
+{\color{navy}\large\bfseries Roger Cooperman}\\[-1pt]
+{\normalsize\url{https://orcid.org/0009-0009-5011-2135}}\\[3mm]
+{\color{navy}\large\bfseries A.E. Petrunina V.V.}\\[-1pt]
+{\normalsize\url{https://orcid.org/0009-0002-4595-736X}}\\[4mm]
+{\normalsize Vienna \textperiodcentered\ 31 December 2026 \textperiodcentered\ Version 3 (draft for author review)}\\[1mm]
+{\small Version 2: 31 December 2026; version 1: 29 December 2026.}\\[4mm]
+{\large GitHub \quad\textbf{\color{navy}\GitHubPlaceholder}}\\[2pt]
+{\large DOI \quad\textbf{\color{navy}\DOIPlaceholder}}\\[3mm]
+{\small\textbf{\color{navy}MIT LICENSE} \quad Copyright \textcopyright\ 2026 Roger Cooperman and A.E. Petrunina V.V.\\
+Full licence text in the Appendix.}
+\end{center}
+\newpage
+
+\section*{1. Executive summary and response to review}
+The purpose of this supplement is to test simulation and analysis pipelines, not to prove the mathematical results of the source paper [2]. Passing is evidence restricted to the specified settings, observables, update method and fault classes. No finite suite establishes general correctness or certifies a code's operating range.
+
+\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}YY@{}}
+\toprule
+\textbf{Review issue} & \textbf{Version 3 disposition} & \textbf{Evidence / remaining work}\\
+\midrule
+Reused seeds & $\sqrt{10}$ standard-error factor; variance factor 10; scatter statistic undefined. & Analytical correction; retained N4 historical result.\\
+Thresholds and finite bins & Student $t_9$ interpretation; target consistency distinguished from dispersion; complete joint rank calibration. & Specification; calibration run pending.\\
+Agreement with wrong targets & Predeclared two-sided 99\% compatibility interval; no claim of equivalence or full-law convergence. & N1, N2, N5 historical results retained.\\
+Parity and partial overlap & N5 and N6 retained, with exact parity shift and qualified overlap calculation. & Analytical targets checked; re-test pending.\\
+Marginal and joint signs & Explicit per-prime statistic, sign-pattern enumeration, focused triple diagnostic, covariance and discrete CDF. & Exact null and alternative laws checked; new scoring and power runs pending.\\
+Incidence and local gauge invariance & Deterministic all-configuration, all-link and all-vertex checks at $L=2$. & Reference geometry checked; candidate-code audits pending.\\
+Additional controls & N7--N10 defined with predicted diagnostic signatures and mutation scope. & Proposed; no inherited or fabricated empirical results.\\
+Reproducibility & Full/quick distinction, immutable settings, hashes, raw traces, machine-readable outputs and independent verification. & Required deliverables specified; production package pending.\\
+\bottomrule
+\end{tabularx}
+
+\sectionlabel{Status of the earlier experiment}
+Version 2 reports a positive pass and detection of N1--N6 on 31 December 2026. These results used a different, five-criterion procedure. Its 3.3\% joint false-rejection estimate applies to four of those five criteria (not stream correlation), using independent sign sampling rather than full lattice trajectories. Neither number qualifies the expanded family below.
+
+\sectionlabel{What counts as completion}
+The Version 3 benchmark is operational only after an actual driver implements the definitions in Sections 2--11, the independent verifier agrees on raw traces, the complete calibration is frozen and validated, and the positive/negative controls are run. A failed or inconclusive positive control requires investigation; it is not automatically evidence of an environment defect. Negative controls establish sensitivity to specified faults, not the absence of all other faults.
+
+\newpage
+\section*{2. Model, exact targets and registered L2 settings}
+For each prime $p\leq x$, let $\delta_p=p^{-s}$ and $\sigma_p\in\{-1,+1\}$ with independent signs and $\Pr(\sigma_p=-1)=\delta_p$. Define $N_o(p,x)$ and $N_e(p,x)$ as the counts of odd and even positive integers $m$ such that $p^m\leq x$. With $a_p=N_o(p,x)\log p$ and $b_p=N_e(p,x)\log p$,
+\begin{align}
+G_U(x)&=\sum_{p\leq x}(b_p+a_p\sigma_p),&
+\mu_p&=1-2\delta_p,\\
+\GStar&=\sum_p(b_p+a_p\mu_p),&
+\Var(G_U)&=\sum_p a_p^2(1-\mu_p^2).
+\end{align}
+The exact joint sign law and covariance are
+\begin{equation}
+\pi(\boldsymbol\sigma)=\prod_p\frac{1+\mu_p\sigma_p}{2},\qquad
+C_{pq}=\begin{cases}4\delta_p(1-\delta_p),&p=q,\\0,&p\ne q.\end{cases}
+\end{equation}
+In Tier C1, each prime has a separate square $L\times L$ region. Its action is $S_p=-\beta_p\sum_f U_f$, where $U_f$ is the product of its four links. With free boundaries the plaquettes are independent and $\E[U_f]=\tanh\beta_p$ [4]. The boundary Wilson loop $\sigma_p=\prod_{\ell\in\partial p}U_\ell=\prod_f U_f$ has mean $(\tanh\beta_p)^{L^2}$. Thus $\beta_p=\operatorname{artanh}[(1-2p^{-s})^{1/L^2}]$. For a single-link proposal, $\Delta S=2\beta_p\sum_{f\ni\ell}U_f$ and the Metropolis acceptance is $\min(1,e^{-\Delta S})$ [3].
+
+\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}Y@{}}
+\toprule
+\textbf{Setting} & \textbf{Proposed full L2 specification}\\
+\midrule
+Parameters & $s=2$, $x=30$, $L=2$; primes $2,3,5,7,11,13,17,19,23,29$.\\
+Geometry & Ten disjoint $2\times2$ plaquette regions; free boundaries. Each: 9 sites, 12 links, 4 faces.\\
+Update method & Cold start; one Metropolis proposal per link per sweep. Reference schedule: primes ascending; lexicographic endpoint pairs within each region. Log actual schedule.\\
+Length & 1,000 discarded sweeps, $T=20,000$ measured sweeps; observe after each complete sweep. $R=10$ replicas, $B=20$ nonoverlapping blocks of $n_b=1,000$ observations.\\
+Random streams & Fresh proposed production seed labels 4101--4110 (distinct from V2). Record exact engine, version and seed-to-stream mapping. Independently allocated streams across replicas and regions; separate calibration and mutation namespaces.\\
+Quick mode & E.g. 100 discarded and 1,000 measured sweeps; debug only, labelled SMOKE. No full L2 thresholds or verdict.\\
+\bottomrule
+\end{tabularx}
+
+\noteBox{\textbf{Numerical anchors (independently recomputed):} $\GStar=26.9611283004$, $\Var(G_U)=4.7271847589$, $\psi(30)=28.4764985616$, and $\Pr(\sigma_p=+1\;\forall p)=0.6123434388$. All 1,024 sign patterns have positive probability; retain the full law without truncation.}
+The settings are proposed for Version 3, not a claim that the listed seed labels were registered before an executed run. A different update schedule or RNG requires a justified applicable null or its own calibration.
+
+\newpage
+\section*{3. Deterministic structural audits}
+These are exact tests, not significance tests. Audit the actual candidate routines (independently generated expected data must not invoke the candidate's incidence, action or Wilson-loop routine). Reject a structural mismatch and retain the counterexample. At $L=2$, independently enumerate all $2^{12}=4096$ link configurations in one region; apply to each distinct candidate geometry and coupling implementation.
+
+\sectionlabel{3.1 Boundary incidence and local action differences}
+\begin{minipage}[t]{0.57\linewidth}
+\vspace{0pt}
+Vertices are $(i,j)$, $0\leq i,j\leq2$. Edges join nearest neighbours, with canonical endpoint ordering. Faces are the four unit squares. Construct the edge-to-face list from these coordinates. Assert:
+\begin{itemize}\setlength\itemsep{0pt}
+\item 9 vertices, 12 distinct edges, 4 faces;
+\item 8 boundary edges with incidence 1;
+\item 4 interior edges with incidence 2;
+\item total edge--face incidences $=16$;
+\item boundary is exactly the mod-2 sum of faces.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.39\linewidth}
+\vspace{0pt}
+\centering
+\setlength{\unitlength}{0.85mm}
+\begin{picture}(65,61)
+\color{teal}\linethickness{1.4pt}
+\put(8,8){\line(1,0){44}}\put(8,52){\line(1,0){44}}
+\put(8,8){\line(0,1){44}}\put(52,8){\line(0,1){44}}
+\color{navy}\linethickness{1pt}
+\put(30,8){\line(0,1){44}}\put(8,30){\line(1,0){44}}
+\multiput(8,8)(22,0){3}{\circle*{2}}
+\multiput(8,30)(22,0){3}{\circle*{2}}
+\multiput(8,52)(22,0){3}{\circle*{2}}
+\put(17,18){\makebox(4,4){$f_1$}}\put(39,18){\makebox(4,4){$f_2$}}
+\put(17,40){\makebox(4,4){$f_3$}}\put(39,40){\makebox(4,4){$f_4$}}
+\end{picture}\par
+{\small\color{teal} Outer links: one face}\par
+{\small\color{navy} Inner links: two faces}
+\end{minipage}
+
+For every configuration $U$ and every edge $\ell$, compute $S(U^{(\ell)})-S(U)$ by full action recomputation, where $U^{(\ell)}$ flips that edge. Compare with the candidate's proposal $2\beta_p\sum_{f\ni\ell}U_f$. Check the integer signed plaquette sum exactly before multiplying by $\beta_p$; use a declared floating-point tolerance for scaled action and acceptance probability (e.g. $10^{-12}$ absolute plus $10^{-12}$ relative). Also verify that the measurement of the boundary product equals the product of all four faces and that every edge is proposed once per sweep.
+
+\sectionlabel{3.2 Gauge invariance and arithmetic consistency}
+For each configuration and each vertex $v$, apply $g_v=-1$, $g_w=+1$ for every other vertex. The link transformation is $U_{ij}\mapsto g_iU_{ij}g_j$. Every plaquette product, closed Wilson loop, action and $G_U$ must remain unchanged, since each closed loop has even incidence at each vertex. Check signs exactly and scalars within the declared tolerance. Compute $G_U$ independently from recorded signs and integer winding counts; compare per measurement. At least one even winding and one odd winding must be explicitly tested. For the unmodified candidate, compare recorded Wilson signs against the independent boundary product of the saved link states.
+
+\sectionlabel{3.3 Reference checks performed for this revision}
+The accompanying \texttt{c1\_v3\_analytic\_checks.py} independently constructed the geometry from endpoints and checked all 4,096 states, 49,152 link-flip action differences at unit coupling and 36,864 vertex transformations. It checked the boundary identity, N9 and N10 counterexamples, and exact sign laws. Numerical propagation of the proposed 16-state plaquette kernels through 1,000 warm-up sweeps gave a sum of total-variation distances below $10^{-14}$ (floating-point precision). This checks the reference identities and reference plaquette warm-up, not a candidate sampler. A candidate-code implementation of these audits and its evidence remain required.
+
+\newpage
+\section*{4. Statistical scores: means, errors and independence}
+Calculate each score from the complete measured trace. Let $G_{rt}$ denote $G_U$ in replica $r$ at measured sweep $t$. Let $m_r$ be its sample mean, $m_{rb}$ the mean in block $b$, and
+\begin{equation}
+e_r^2=\frac{\sum_b(m_{rb}-m_r)^2}{B(B-1)},\quad
+\bar m=\frac1R\sum_r m_r,\quad s_m^2=\frac{\sum_r(m_r-\bar m)^2}{R-1},\quad E=\frac{s_m}{\sqrt R}.
+\end{equation}
+Block estimators require block-length and thermalisation diagnostics. Record autocorrelation-time estimates (convention $\tau_{\rm int}=\tfrac12+\sum_{k\geq1}\rho(k)$), estimator/window, and pooled binned variance estimates for blocks of 500, 1000 and 2000 sweeps. Register any extra quantitative applicability gates before calibration and apply them to all null and mutant experiments; do not make post hoc gates from the diagnostics. Ten independent approximately normal replica means imply a $t_9$ statistic; $3.24984$ is the two-sided 99\% critical value. Finite blocks and temporal dependence motivate the empirical null rather than ideal normal or chi-square thresholds.
+
+\sectionlabel{4.1 The first five statistical components}
+\begin{tabularx}{\linewidth}{@{}p{0.18\linewidth}Y@{}}
+\toprule
+\textbf{Component} & \textbf{Definition and interpretation}\\
+\midrule
+$A_1=|t_G|$ & $t_G=(\bar m-\GStar)/E$. Large values indicate target inconsistency.\\
+$A_2=Q$ & $Q=R^{-1}\sum_r[(m_r-\GStar)/e_r]^2$. Two tails. This is target consistency, not a pure test of error-bar honesty: bias also raises $Q$.\\
+$A_3=H$ & $H=s_m/\sqrt{R^{-1}\sum_r e_r^2}$. Two tails. Compares empirical dispersion and reported uncertainty; correlation can reduce between-replica scatter.\\
+$A_4=C_{\max}$ & Maximum absolute lagged correlation of the $G$ traces across distinct replica pairs, defined in (5). Supplement with RNG ledger and exact duplicate detection.\\
+$A_5=\max_p|t_p|$ & $t_p=(\bar u_p-\mu_p)/(s_{u,p}/\sqrt R)$, where $u_{rp}=T^{-1}\sum_t\sigma_{rtp}$, $\bar u_p=R^{-1}\sum_r u_{rp}$ and $s_{u,p}$ is the sample SD across replicas.\\
+\bottomrule
+\end{tabularx}
+
+\sectionlabel{4.2 All-lag stream diagnostic}
+Set $y_{rt}=G_{rt}-m_r$. For each $r<r'$ and integer lag $k$ from $-(T-1)$ to $T-1$, define
+\begin{equation}
+ c_{rr'}(k)=\frac{\sum_{1\leq t\leq T,\;1\leq t+k\leq T} y_{rt}y_{r',t+k}}
+ {\sqrt{\sum_{t=1}^T y_{rt}^2\sum_{t=1}^T y_{r't}^2}},\quad
+ C_{\max}=\max_{r<r',k}|c_{rr'}(k)|.
+\end{equation}
+Use zero padding for an FFT implementation (length at least $2T-1$) or direct sums; normalise by the full trace norms, not short-overlap Pearson denominators. Report pair, lag, overlap length and sign at the maximum. All 45 pairs and all lags enter a \emph{single} calibrated statistic. This avoids an automatically large unit correlation from an overlap of one or two points. Exact duplicated nonconstant traces give $c(0)=1$. Shared random draws need not generate identical states; correlation is a detector, not a complete RNG audit.
+
+\sectionlabel{4.3 Undefined quantities}
+Never substitute an independent-replica denominator for zero scatter. A constant $G$ trace, zero $e_r$, zero $s_m$, zero marginal scatter or zero correlation norm is explicitly flagged. If a deterministic fault is demonstrated, verdict FAIL; otherwise the statistic is undefined and the run is INCONCLUSIVE (not PASS). Report these outcomes in calibration too. The same applies to missing or nonfinite data. If a marginal is constant across replicas, do not assert that inference has adequate power for that prime.
+
+\newpage
+\section*{5. Distributional and cross-region scores}
+Marginal correctness does not imply the correct joint law. Record all ten signs at every measured sweep, in ascending prime order. Set $n=RT=200,000$ and index patterns by the integer mask $j=\sum_{i=0}^9 2^i\ind(\sigma_{p_i}=-1)$ ($p_0=2$). Let $N_j$ be pooled counts and $\pi_j$ the exact product probabilities. Replicas must be independent to interpret uncertainty; pooled samples within chains may be dependent.
+
+\sectionlabel{5.1 Joint sign-pattern law}
+Use the deviance against the fixed product law,
+\begin{equation}
+ A_6=2\sum_{j:N_j>0}N_j\log\frac{N_j}{n\pi_j}.
+\end{equation}
+Export all 1,024 rows, including zero counts. Do not compare $A_6$ to an asymptotic chi-square distribution: many expected counts are small, and time dependence matters. The complete statistic is empirically calibrated using full trajectories.
+
+\sectionlabel{5.2 Cross-region covariance}
+Define the null-centred empirical moment and ordinary empirical covariance:
+\begin{align}
+ \widetilde C_{pq}&=\frac1n\sum_{r,t}(\sigma_{rtp}-\mu_p)(\sigma_{rtq}-\mu_q),\\
+ \widehat C_{pq}&=\frac1n\sum_{r,t}(\sigma_{rtp}-\bar u_p)(\sigma_{rtq}-\bar u_q).
+\end{align}
+Under the correct product law, the off-diagonal null-centred moments have stationary expectation zero. Test the maximum over all 45 distinct off-diagonal pairs using fixed null scales:
+\begin{equation}
+ A_7=\max_{p<q}\frac{\sqrt n\,|\widetilde C_{pq}|}{\sqrt{(1-\mu_p^2)(1-\mu_q^2)}}.
+\end{equation}
+The scale is the independent-draw reference SD, not a claim about the actual Markov-chain variance. Calibrate the maximum under the reference dynamics. Export both matrices, exact $C_{pq}$, and the pair responsible for the maximum.
+
+\sectionlabel{5.3 Discrete arithmetic distribution}
+Compute $G_j=\psi(x)-2\log K_j$ where $K_j=\prod_{p:\sigma_p=-1}p^{N_o(p,x)}$. Unique factorisation distinguishes these keys without floating-point ties. Sort the 1,024 exact values in ascending $G_j$ (descending $K_j$). Let $F^*$ denote the exact CDF and $\widehat F$ the pooled empirical CDF of the actually recorded $G$ values; calculate
+\begin{equation}
+ A_8=\sup_g|\widehat F(g)-F^*(g)|.
+\end{equation}
+For an on-support trace this is the maximum absolute difference in cumulative masses at the sorted atoms. For an off-support trace, report the mismatch and calculate the distance at both exact and observed jumps; the independent arithmetic audit should also reveal an inconsistent $G$. Canonicalise on-support values only after the per-record arithmetic comparison. There is no distribution-free continuous KS cutoff here; calibration uses the discrete law and complete autocorrelated trajectories. Thinning by $2\tau_{\rm int}$ does not guarantee independent draws.
+
+\sectionlabel{5.4 Focused higher-order diagnostic}
+N7 deliberately preserves all first and second moments. Register the triple $(2,3,5)$ in advance. With $N_{---}$ the number of measurements in which these three signs are all negative, $q_0=\delta_2\delta_3\delta_5=1/900$,
+\begin{equation}
+ A_9=\frac{|N_{---}-nq_0|}{\sqrt{nq_0(1-q_0)}}.
+\end{equation}
+The binomial scale is a fixed reference scale, not a p-value. Report the count, expected count and signed difference. A focused test complements the omnibus deviance; its selection and multiplicity must be included in the calibration, not chosen after looking at the data.
+
+\newpage
+\section*{6. Joint calibration and acceptance}
+The following is a proposed, explicit calibration method; no calibrated Version 3 cutoffs or measured false-rejection rates are yet available. Calibrate the \emph{complete nine-component statistical family}, including all lag searches, prime maxima, covariance maxima and distribution tests, on the full L2 Metropolis reference implementation at the registered settings.
+
+\sectionlabel{6.1 Three independent experiment sets}
+Check warm-up using the 16-state plaquette kernel per region: compose the one-edge transition matrices in sweep order, propagate the cold state for 1,000 sweeps and compare with the exact law. Proposed tolerance: sum of total-variation distances across regions $\leq10^{-6}$. If exceeded, revise warm-up before calibration. Other samplers need corresponding equilibration checks. Each null experiment consists of ten independently seeded full trajectories with the same warm-up, schedule, blocks and measurements as the production protocol. Separate training ($M_0=2000$), joint calibration ($M_1=3999$), and hold-out validation ($M_2=2000$) experiments by disjoint seed namespaces; register engine, seed derivation, exact experiment index ranges and source hash. The counts are proposed design choices, not reported runs. An exact independent-sign run may check targets and estimator code but cannot replace trajectory calibration. A cheaper simulator may be used only after its full score-vector distribution is validated against the reference chains.
+
+Fit empirical tail maps using the training set's defined score vectors. For the seven upper-tail components ($j=1,4,5,6,7,8,9$), define $p_j(a)=(1+\#\{A_j^{(i)}\geq a\})/(M+1)$, where $M$ is the number of defined training vectors. For two-tail components ($j=2,3$), use
+\[
+p_j(a)=\min\!\left\{1,\;2\min\!\left(\frac{1+\#\{A_j^{(i)}\leq a\}}{M+1},\frac{1+\#\{A_j^{(i)}\geq a\}}{M+1}\right)\right\}.
+\]
+If training has no defined vectors, calibration is invalid. All maps and ties are frozen. Set $S_j=-\log p_j(A_j)$ and $S=\max_j S_j$. Components are not assumed independent. For a joint-calibration experiment with any undefined term, use $S=+\infty$; retain the reason. Structural checks are deterministic gates, not p-values.
+
+For a new defined score vector, compute
+\begin{equation}
+ p_{\mathrm{joint}}=\frac{1+\#\{i:S^{(i)}\geq S\}}{M_1+1},\qquad
+ p_{j,\mathrm{adj}}=\frac{1+\#\{i:S^{(i)}\geq S_j\}}{M_1+1}.
+\end{equation}
+Use non-randomised conservative ties. Choose family significance $\alpha=0.05$ in advance. If calibration and test experiments are exchangeable under the reference null, conditional on training, this rank test has finite-sample type-I error at most $\alpha$ for the global statistic. This guarantee does not transfer automatically to a different kernel, RNG, autocorrelation structure or thermalisation policy.
+
+\sectionlabel{6.2 Full decision and power gate}
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}Y@{}}
+\toprule
+\textbf{Outcome} & \textbf{Rule}\\
+\midrule
+FAIL & Deterministic mismatch, verified duplicate/overlap in RNG ledger, or defined $p_{\rm joint}\leq0.05$. List all reasons; a designated statistical signature requires adjusted $p_j\leq0.05$. Evaluate defined component scores even if a separate gate fails; report undefined global scores as such.\\
+INCONCLUSIVE & No proved failure, but undefined statistic, missing provenance, incomplete calibration, insufficient block/thermalisation evidence or incompatible reference null.\\
+PASS & All structural/data and independence checks complete, all statistics defined, validated calibration applicable, and $p_{\rm joint}>0.05$.\\
+\bottomrule
+\end{tabularx}
+On $M_2$ fresh null experiments report FAIL, INCONCLUSIVE and not-pass rates with 95\% exact binomial intervals. Proposed validation gate: upper bound on not-pass rate $\leq0.065$ (not the theoretical statistical rejection rate). For each stochastic mutant, run at least 200 independent full experiments; require the lower 95\% exact binomial bound on primary-signature detection to be $\geq0.90$. Structural mutants require exact detection. If requirements fail, revise on training only and register new calibration and hold-out sets; no production-result tuning.
+
+\newpage
+\section*{7. Exact targets and fault-injection design}
+Every mutant is compared with the \emph{unmodified} null, not a threshold re-tuned for the mutant. Where a predicted scalar target is available, check it separately. The exact targets below refer to the stationary law or specified deterministic/measurement mutant, not guaranteed finite-sweep values.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.13\linewidth}Y r p{0.24\linewidth}@{}}
+\toprule
+\textbf{Control} & \textbf{Injection} & \textbf{Own }$\E[G_U]$ & \textbf{Expected primary signature}\\
+\midrule
+Positive & None & 26.9611283004 & PASS, subject to statistical error\\
+N1 & $\beta_p\mapsto1.05\beta_p$ & 27.1682121415 & $A_1$ target bias\\
+N2 & $e^{-\beta_p\Sigma_\ell}$ instead of $e^{-2\beta_p\Sigma_\ell}$ & 20.2798794582 & $A_1$ target bias\\
+N3 & Boundary edges never proposed; cold start & 28.4764985616 & Proposal coverage, frozen trace\\
+N4 & All replicas use identical initial state and RNG state & 26.9611283004 & Duplication, zero scatter, $A_4$\\
+N5 & Apply sign to even as well as odd windings & 25.8950900226 & Arithmetic audit, $A_1$ bias; signs correct in law\\
+N6 & First half of measured trajectory shared & 26.9611283004 & Stream ledger, $A_4$\\
+N7 & Triple dependence in emitted sign records & 26.9611283004 & $A_9$ (and assess $A_6$)\\
+N8 & Two regions coupled in emitted sign records & 26.9611283004 & $A_7$ (and assess $A_6$)\\
+N9 & Omit boundary edge's incident face in local update & Not asserted & Incidence / action difference\\
+N10 & Measure open boundary path as Wilson loop & Not required & Gauge / closure invariance\\
+\bottomrule
+\end{tabularx}
+}
+
+\sectionlabel{7.1 N1--N3: sampler faults}
+For N1 and N2 the update is correct for a different coupling. Compute the own mean by replacing $\mu_p$ with $[\tanh(1.05\beta_p)]^4$ or $[\tanh(\beta_p/2)]^4$, respectively. N2 changes the effective action, even though its intended target is violated. For N3 the cold-start boundary loop is always $+1$, so $G_U=\psi(30)$ in every record, with exactly zero variance. Do not invent a t-statistic when the variance vanishes. The internal links may move, but no boundary sign can change.
+
+\sectionlabel{7.2 N5: parity fault}
+The faulty observable is $G^{\rm mut}=\sum_p(b_p+a_p)\sigma_p$, rather than $\sum_p(b_p+a_p\sigma_p)$. Its shift is exactly
+\begin{equation}
+ \Delta G=-2\sum_p p^{-2}N_e(p,30)\log p
+ =-\left(\log2+\frac{2}{9}\log3+\frac{2}{25}\log5\right).
+\end{equation}
+The shift is $-1.0660382777$. The sampler and Wilson sign law are unchanged; in a correct diagnostic pipeline the arithmetic identity fails while marginal and joint sign statistics remain null-compatible in distribution, not guaranteed to pass in every experiment.
+
+\sectionlabel{7.3 Own-target compatibility (not equivalence)}
+For independent nondegenerate N1, N2 and N5 replicas, predeclare $|t_{\rm own}|\leq t_{9,0.995}=3.24984$, computed with that mutant's scatter-based $E$. This is an approximate two-sided 99\% compatibility check for approximately normal independent replica means. Report its interval and rejection rate in the mutant-power study. A missed interval does not by itself prove a wrong implementation. For N3 require exact discrete signs and tolerance-based equality of $G$. For N7 and N8 report the alternative law/contrast as well as their diagnostic signature. If equivalence is intended instead, register a scientific tolerance and perform an equivalence test; no such claim is made here.
+
+\newpage
+\section*{8. Replica dependence: N4 and N6}
+\sectionlabel{8.1 Exact reuse (N4)}
+With equal marginal variance $v$ for each replica mean, ten independent means would give $\Var(\bar m)=v/10$. Ten exact copies give $\Var(\bar m)=v$, not $v/10$. Therefore assuming independence understates the variance by a factor of 10 and the standard error by $\sqrt{10}$. By definition $s_m=0$, $E=0$, $t_G$ and $t_{\rm own}$ are undefined. The scores requiring these denominators must not be rescued by substituting $e_r/\sqrt{10}$. $H=0$ if the per-replica errors are positive. Exact duplicate nonconstant traces give $C_{\max}=1$. Report one independent trajectory; its single-chain binned uncertainty can be described separately, not presented as ten-replica inference.
+
+\sectionlabel{8.2 Partial overlap (N6)}
+For the aligned mutation, use the same generator and cold-start warm-up, then duplicate the state and generator through the first $T/2=10,000$ measured sweeps of every replica. At the branch, initialise ten separately registered streams, retaining the shared last lattice state. Each individual trajectory has the correct update law (but its finite warm-up is not a proof of stationarity). The ensemble of replica means is correlated. Record shared segment, checkpoint and branch keys. Also test a shifted shared-segment trace fixture with a known offset, separately labelled a scorer-level test. Identical RNG draws alone do not guarantee identical state trajectories.
+
+For equal marginal variance $v$ and a common pairwise replica-mean correlation $\rho$,
+\[
+ \Var(\bar m)=\frac{v}{R}[1+(R-1)\rho],\qquad \E[s_m^2]=v(1-\rho).
+\]
+The ratio of the actual standard error to the root-mean-square scatter-derived estimate is
+\begin{equation}
+ F=\sqrt{\frac{1+(R-1)\rho}{1-\rho}},\qquad
+ R_{\rm eff}=\frac{R}{1+(R-1)\rho}.
+\end{equation}
+If $R=10$ and $\rho=0.5$, then $F=\sqrt{11}\simeq3.317$ and $R_{\rm eff}=10/5.5\simeq1.818$. Half-trajectory sharing suggests, but does not imply, $\rho=0.5$; the exact relationship depends on the dependence structure and branch. $F$ is a ratio to an RMS estimator, not a deterministic correction for each trial.
+
+The all-lag normalisation (5) gives roughly $|c|\approx f$ for an identically shared segment of fraction $f$ in long otherwise independent traces of comparable variance, with finite-sample noise. It is not a universal mapping from random-stream overlap to correlation. Log the exact offset and evaluate the full maximum. A claimed overlap not detected by $G$ alone still invalidates independence when verified in the ledger.
+
+\noteBox{\textbf{Interpretation.} The historical N6 scatter-derived statistic was $-2.36$. It is a descriptive ratio, not a valid Student $t$ statistic. Do not quote a nominal confidence interval or own-target pass based on ten correlated replicas. To assess the target independently, run a new set of genuinely independent trajectories, or use a separately justified dependence-aware estimator.}
+
+\sectionlabel{8.3 Scope of the uncertainty tests}
+For $\tau_{\rm int}=0.68$ sweeps, the asymptotic SE relative to IID sampling is multiplied by $\sqrt{2\tau_{\rm int}}\approx1.166$. Failure to model autocorrelation can therefore understate uncertainty even at L2. A pass at L2 can reflect limited sensitivity, not accurate error bars. L3 and other dynamics require their own calibration, block/thermalisation analysis and targeted mutations.
+
+\newpage
+\section*{9. New controls: joint law and structural faults}
+The following N7--N10 are newly specified tests responding to the reader's diagnostic recommendations. The review excerpt did not include the reader's detailed implementations, so the numbering and exact designs are proposals for author review.
+
+\sectionlabel{9.1 N7: higher-order dependence invisible to pairwise tests}
+As a diagnostic-layer injection, replace the emitted signs for $p=2,3,5$ at every measured sweep by a draw from the eight-cell law
+\[
+ Q(s_2,s_3,s_5)=\prod_{p\in\{2,3,5\}}\frac{1+\mu_p s_p}{2}
+                   +\epsilon s_2s_3s_5,\qquad \epsilon=1/1800.
+\]
+The other seven signs remain as in the reference sampler. Use a separately registered independent generator for the replacement; recalculate $G_U$ from the emitted signs. Summation over any one of the three signs cancels the perturbation, so each marginal and every pair law is unchanged. The law is positive and normalised. The all-negative triple probability changes from $1/900$ to $1/1800$; its expected count at full L2 changes from $222.22$ to $111.11$. The total variation distance on the triple is $4\epsilon=1/450$. The stationary mean and variance of $G_U$ remain exactly the reference values. Primary diagnostic: $A_9$; report $A_6$ and $A_8$ power as well. Lack of power of either omnibus test alone must not be mistaken for absence of the fault.
+
+\sectionlabel{9.2 N8: cross-region dependence preserving marginals}
+In the emitted sign records for $p=2,3$, use a single new independent uniform variable $V\sim U[0,1)$ at each measurement. Set sign $-1$ for prime $p$ exactly when $V<p^{-2}$. The other primes remain unchanged. The nested events give
+\[
+ \Pr(--)=1/9,\quad \Pr(-+)=5/36,\quad \Pr(+-)=0,\quad \Pr(++)=3/4.
+\]
+Each marginal remains correct; the induced sign covariance is $4(1/9-1/36)=1/3$. Thus $\E[G_U]=\GStar$ while $\Var(G_U)=4.7271847589+2a_2a_3/3=6.7578514534$. Primary diagnostic: $A_7$. Export exact and measured covariances plus all sign counts. For both N7 and N8, the independently replaced joint records permit own-law checks: require every nonzero cell count in the replaced triple or pair to lie in its exact two-sided binomial prediction interval with tail probability $0.01/(2K)$, where $K$ is the number of positive-probability cells (8 or 3). Require impossible cells to have zero count. These Bonferroni intervals have simultaneous coverage at least 99\%; they check the injected law without an equivalence or sampler-convergence claim.
+
+\noteBox{\textbf{Injection boundary for N7 and N8.} These are exact alternatives at the sign-record/scorer interface, not claims about a faulty lattice sampler's stationary law. Retain the original lattice states and raw signs separately; apply structural checks to the raw sampler and statistical scores to the labelled emitted-mutant trace. In unmodified runs the raw and emitted signs must agree. A candidate may additionally inject an algorithm-level version only after specifying its law or expected invariant.}
+
+\sectionlabel{9.3 N9: boundary-incidence fault}
+Select the lexicographically first boundary edge in the $p=2$ region. Remove its sole incident face from the candidate's incidence list used for the Metropolis proposal; leave the independently constructed full action unchanged. In a cold configuration the true action increment is $2\beta_2$, but the corrupted local sum gives zero. The primary signature is a deterministic incidence/action-difference mismatch. The same witness at unit coupling is $2$ versus $0$. Do not assert a stationary mean for this mutation; the resulting update need not satisfy detailed balance. Check exhaustively rather than rely on stochastic detection.
+
+\sectionlabel{9.4 N10: gauge-noninvariant Wilson observable}
+Select the same region and remove one boundary edge from the loop product (the first in canonical ordering). The remaining path has two endpoints. In the cold configuration its product is $+1$; a local gauge transformation at either endpoint changes it to $-1$, whereas the closed Wilson product and action remain unchanged. The primary signature is an exact gauge/closure violation. No simulation or wrong-target confidence interval is needed to detect this counterexample.
+
+\newpage
+\section*{10. Prior evidence and limits of its interpretation}
+The following table transcribes the Version 2 reference run (31 December 2026). Values are rounded as reported; these are not newly executed runs. The previous five-criterion limits were $|t_G|\leq3.25$, $0.22\leq Q\leq3.1$, $0.44\leq H\leq1.66$, $C_{\max}\leq0.05$, and $\max_p|t_p|\leq4.8$. The previous correlation definition was not fully specified, so its values must not be represented as (5).
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l r Y r r r r@{}}
+\toprule
+\textbf{Run} & \textbf{Own target} & \textbf{Measured mean} & $t_G$ & $Q$ & $H$ & $|c|$\\
+\midrule
+Positive &26.96113&$26.95848\pm0.0048$&$-0.56$&0.78&0.84&0.035\\
+N1&27.16821&$27.16243\pm0.0031$&64.0&156&0.59&0.036\\
+N2&20.27988&$20.27859\pm0.0132$&$-505$&23643&0.93&0.033\\
+N3&28.47650&28.47650 exactly&--&--&--&--\\
+N4&26.96113&26.96724 (one trace)&--&0.12&0.00&1.000\\
+N5&25.89509&$25.89272\pm0.0074$&$-144$&1661&0.80&0.037\\
+N6&26.96113&26.95499 (dependent)&$-2.36^a$&0.28&0.46&0.516\\
+\bottomrule
+\end{tabularx}
+}\par
+{\small $^a$Descriptive ratio only; not a valid $t$-statistic. Dashes denote undefined quantities. No independent-replica uncertainty is quoted for N4 or N6.}
+
+Version 2 reported PASS for the positive case and FAIL for N1--N6. Reported own-target ratios: $-1.84$ (N1), $-0.10$ (N2), $-0.32$ (N5); N3 matched its deterministic target. The positive run had $\tau_{\rm int}=0.68$ sweeps, N5's maximum marginal statistic was 1.13, and N6's was 4.96. N6 had a reported scatter error of 0.0026, which is not an independently justified uncertainty. Its reported offset example gave maximum correlation 0.51 versus equal-time 0.02.
+
+\sectionlabel{10.1 Historical calibration, not full joint calibration}
+{\small
+\begin{tabularx}{\linewidth}{@{}r r r r r r Y@{}}
+\toprule
+Shared fraction & V1 any 3 & V2 bias & V2 $Q$ & V2 $H$ & V2 any 4 & \textbf{Scope}\\
+\midrule
+0&8.7\%&0.9\%&1.1\%&1.1\%&3.3\%& Correct IID sign law\\
+0.25&24.3\%&15.1\%&2.5\%&1.8\%&45.9\%& Shared-sign experiments\\
+0.50&47.0\%&35.1\%&7.1\%&6.6\%&89.5\%& Shared-sign experiments\\
+0.75&82.1\%&57.5\%&19.4\%&35.3\%&99.7\%& Shared-sign experiments\\
+\bottomrule
+\end{tabularx}
+}
+The historical 20,000 training and 60,000 validation trials sample signs directly, omit the correlation statistic and use four Version 2 criteria: bias, target consistency, scatter and marginals. They do not establish the full Version 2 or Version 3 false-rejection rate on lattice chains.
+
+\sectionlabel{10.2 Earlier run identifiers (as reported, not independently authenticated)}
+{\small Seeds 3101--3110; settings frozen 2026-12-31T09:47:17Z; wall time 2 min 45 s on two x86\_64 cores; Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1.\par
+\texttt{settings.json} SHA-256:\par
+\texttt{b7201be04f7f7572ae1163e44f5f430391c856176db53c02ee8dfbbd2ae0d336}\par
+\texttt{control\_results.csv} SHA-256:\par
+\texttt{8749a82b36ccb534826853683b69b2d8de5dfe521a9f695d72df42a1bd7b67cf}\par}
+The underlying source, raw traces and manifests were not supplied with the PDFs in this revision. The hashes and run details are preserved as historical reported identifiers, not verified evidence. No new Monte Carlo results or Version 3 hashes are inferred from them.
+
+\newpage
+\section*{11. Reproduction, records and independent verification}
+\sectionlabel{11.1 Required workflow}
+\begin{enumerate}\setlength\itemsep{2pt}
+\item Independently construct reference geometry, exact probabilities, moments and mutation targets. Save \texttt{ref.json}, \texttt{predictions.json} and their SHA-256 digests; compare numerical targets, not a hash of a differently serialised equivalent reference.
+\item Register full and smoke modes, reference/score code digests, $R,T,B$, all RNG namespaces, schedule, thermalisation policy, proposed calibration design and decision rules. Commit \texttt{settings.json} and its full SHA-256 before drawing calibration/production trajectories. After training and joint calibration, freeze calibration files and their hashes before hold-out and production sampling (separate timestamped manifests). A hash proves byte identity, not creation time or absence of prior tuning; use an externally timestamped commit or registration for stronger evidence.
+\item Run exact structural audits in reference and candidate implementations; calibrate and validate the complete statistical family. Save every trial's scores, reasons and independent experiment IDs. If hold-out fails, new calibration, registration and untouched hold-out are necessary.
+\item Run the unmodified reference and candidate with full settings, then N1--N10 one at a time; save source code changes and mutation stage. For N7/N8 distinguish raw and emitted traces. Preserve actual link states, measured Wilson signs and $G_U$ at each measured sweep, plus RNG provenance and run/stream/checkpoint identifiers.
+\item Use an independently implemented verifier (separate code path, ideally different language or build) to recompute all scores and verdicts from raw traces, independently derive exact targets, and verify file hashes. Report both reproducibility of numbers and independent execution, distinguishing them. Report failures and inconclusive trials, not only successful runs.
+\end{enumerate}
+
+\sectionlabel{11.2 Required artifact contract}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.39\linewidth}Y@{}}
+\toprule
+\textbf{Artifact} & \textbf{Required content}\\
+\midrule
+\texttt{settings.json}, \texttt{ref.json}, \texttt{predictions.json} & Settings/seed namespaces, exact targets, code/software and calibration plan. Timestamped SHA-256 manifest.\\
+\texttt{control\_summary.csv}, \texttt{replicas.csv} & Variant, run/replica/seed, own target, means, errors, all scores and adjusted p-values, outcomes and reasons.\\
+\texttt{prime\_marginals.csv} & Prime, exact and measured mean, replica/block errors, $t_p$ or undefined reason.\\
+\texttt{wilson\_pattern\_distribution.csv} & Variant, pattern mask, exact probability (null and prescribed own law where applicable), count, empirical probability; all 1,024 rows per variant.\\
+\texttt{covariance.csv}, \texttt{structural\_audit.json} & Both empirical matrices and exact values; incident counts, exhaustive checks and counterexamples.\\
+\texttt{stream\_ledger.json}, raw-trace archive & RNG engine, stream IDs/seed derivation, consumed intervals/checkpoint digests; measured states (packed links), raw/emitted signs, $G$, ordered sweeps.\\
+\texttt{calibration.csv}, validation/power files & Training maps, joint scores, validation rates and intervals, complete trial scores, frozen calibration digests.\\
+\texttt{verification.json}, \texttt{C1\_dashboard.png} & Independent comparisons, all pass/fail/inconclusive reasons, hashes, effect plots and score panels (undefined marked).\\
+\texttt{C1\_archive.mat}, manifest & MATLAB-readable arrays: $G[r,t]$, signs$[r,t,p]$, link states or packed codes, prime order, means, blocks, pattern counts, covariance and calibration scores; manifest with units, axes, filenames and hashes.\\
+\bottomrule
+\end{tabularx}
+}
+The Version 2 commands \texttt{bouquet\_benchmarks.py reference}, \texttt{control}, \texttt{calibrate} and \texttt{score-replicas} are historical interfaces, not an implementation of this new contract. The reader named \texttt{c1\_verify.py} and \texttt{c1\_diagnostics.py}; obtain and audit those files before using them. This revision supplies a deterministic analytical checker only. A complete Version 3 driver and independent full-trace scorer are still required; no unsupported command is claimed to execute them.
+
+\newpage
+\section*{12. Reporting, whole-suite verdict and scope}
+Use the following concise production summary, linked to the full machine-readable files. Record every score $A_1,\ldots,A_9$, the adjusted $p_j$ values, $p_{\rm joint}$ and any undefined reason; attach the structural outcomes, duplicate/overlap evidence, autocorrelation and block-size checks, and own-target comparison where appropriate. Report expected signature separately from observed reasons.
+
+\begin{tabularx}{\linewidth}{@{}l r Y Y@{}}
+\toprule
+\textbf{Variant} & \textbf{Own mean target} & \textbf{Primary evidence required} & \textbf{V3 observed result}\\
+\midrule
+Positive &26.9611283004& All audits; $p_{\rm joint}>0.05$ & Pending\\
+N1&27.1682121415& Bias; own-target interval&Pending\\
+N2&20.2798794582& Bias; own-target interval&Pending\\
+N3&28.4764985616& Frozen trace; incidence/proposal audit&Pending\\
+N4&26.9611283004& Verified duplicate; $t$ undefined&Pending\\
+N5&25.8950900226& Parity mismatch; own-target interval&Pending\\
+N6&26.9611283004& Shared-stream audit; lag maximum&Pending\\
+N7&26.9611283004& Triple deficit; alternative law&Pending\\
+N8&26.9611283004& Covariance $1/3$ for primes 2,3&Pending\\
+N9&--& Exact local-action witness&Reference witness checked; candidate pending\\
+N10&--& Exact gauge witness&Reference witness checked; candidate pending\\
+\bottomrule
+\end{tabularx}
+
+\sectionlabel{Whole-suite status}
+A full-L2 control suite is supported only if:
+\begin{itemize}\setlength\itemsep{2pt}
+\item calibration validation meets its predeclared not-pass-rate criterion, and stochastic fault studies establish the required sensitivity for each primary signature;
+\item the positive reference and candidate runs pass the complete registered decision rule;
+\item each injected fault is detected for its primary expected reason, with own-target compatibility evaluated where valid; deterministic mutations produce the specified witnesses;
+\item records are complete and independently verified, with differences resolved before publication.
+\end{itemize}
+A single random failure may occur even when the null is correct. Predeclare a diagnostic investigation or replication policy, record every trial and avoid selective rerunning. If the experiment is repeated, report the decision policy and calibrate it when it affects the overall claim. The highest successfully tested setting is a \emph{validated benchmark range}, restricted to the tested configurations and faults, not a certification of arbitrary simulations.
+
+\sectionlabel{Deferred extensions}
+This V3 procedure supersedes the earlier C1/L2 scoring recommendations of [1], including the continuous KS cutoff and earlier ad hoc limits, once the new calibration and implementation are completed. It does not change arithmetic or gauge-theory targets. L3 rare-event dynamics, cluster updates, parallel tempering, hardware-specific noise and quantum algorithms require distinct, prespecified faults and expected signatures, as well as calibration appropriate to their kernels and measurements. Do not extrapolate the L2 thresholds.
+
+\noteBox{\textbf{Current conclusion.} The mathematical corrections and new control designs are specified, and the independently recomputed analytic targets and structural reference checks passed. The full Version 3 implementation, calibrated cutoffs, empirical detection rates, hold-out validation and independent execution are outstanding. The earlier six-mutant result cannot establish these new claims.}
+
+\newpage
+\section*{13. References and provenance}
+This supplement extends Section 8 of the benchmark protocol [1] and Version 2 of Supplement S1 [6]. The exact targets derive from the prime-bouquet construction and the classical two-dimensional $\mathbb Z_2$ solution [1,2,4]. The Metropolis acceptance rule is [3]; error analysis follows the autocorrelation-aware approach in [5]. The critical reader's supplied comments motivated the corrections to the uncertainty treatment, joint calibration, parity mutation, partial stream overlap, and further diagnostic coverage. N7--N10 are newly proposed alternatives as described in Section 9, not a verbatim reconstruction of missing details in the review.
+
+\begin{enumerate}\setlength\itemsep{8pt}
+\item Roger Cooperman and A.E. Petrunina V.V., \textit{Testing A Chebyshev Sum over Odd Prime Powers: A Ready-to-Run Benchmark Protocol for Monte Carlo and Quantum Simulation Codes}, XISOSIS, Vienna, 26 December 2026. DOI as stated in the supplied protocol: \href{https://doi.org/10.5281/zenodo.25692430}{10.5281/zenodo.25692430}.
+\item Roger Cooperman and A.E. Petrunina V.V., \textit{A Chebyshev Sum over Odd Prime Powers: The Sharp Constant $\sum_p\log p/p^s$ and the Linear Independence of $1/\log p$}, XISOSIS, Vienna, 26 December 2026. DOI as cited in [1] and [6]: \href{https://doi.org/10.5281/zenodo.25682803}{10.5281/zenodo.25682803}.
+\item N. Metropolis, A.W. Rosenbluth, M.N. Rosenbluth, A.H. Teller and E. Teller, Equation of state calculations by fast computing machines, \textit{Journal of Chemical Physics} \textbf{21} (1953), 1087--1092.
+\item F.J. Wegner, Duality in generalized Ising models and phase transitions without local order parameters, \textit{Journal of Mathematical Physics} \textbf{12} (1971), 2259--2272.
+\item U. Wolff, Monte Carlo errors with less errors, \textit{Computer Physics Communications} \textbf{156} (2004), 143--153.
+\item Roger Cooperman and A.E. Petrunina V.V., \textit{A Worked Control for Tier C1: One Positive and Six Negative Controls for Lattice Monte Carlo Codes}, Supplement S1, Version 2, 31 December 2026. Supplied PDF. Version 1 DOI reported as \href{https://doi.org/10.5281/zenodo.25755743}{10.5281/zenodo.25755743}. Version 2 DOI not established in the supplied file.
+\item Critical reader's review excerpt supplied by the author (including the responses to the three original LinkedIn questions). Detailed N5--N10 definitions and accompanying code were not included in the excerpt.
+\end{enumerate}
+
+\sectionlabel{Independent analytical checker supplied with this revision}
+\texttt{c1\_v3\_analytic\_checks.py} uses Python's standard library. Run:
+\begin{quote}
+\texttt{python c1\_v3\_analytic\_checks.py}
+\end{quote}
+It computes exact rational sign probabilities, the scalar targets, the N7/N8 alternatives and the exhaustive reference geometry identities. It prints a JSON report, fails on an incorrect identity, and does not sample a Markov chain. A PASS from this script is analytical verification only, never a full L2 verdict.
+
+\sectionlabel{Publication checklist}
+Confirm author approval and the provenance of the review; implement and archive the complete production package; freeze and independently reproduce the calibration and tests; replace pending entries only with actual results and evidence; then assign the verified Version 3 DOI and release location. Citations and prior DOI strings have been retained from the supplied documents and have not been independently resolved during this revision. Version 3 publication identifiers: GitHub \GitHubPlaceholder; DOI \DOIPlaceholder. The manuscript and companion software are released under the MIT License; see the Appendix and repository LICENSE.
+
+\newpage
+\section*{Appendix. MIT License}
+{\color{navy}\large\bfseries MIT License\par}
+\vspace{2mm}
+Copyright \textcopyright\ 2026 Roger Cooperman and A.E. Petrunina V.V.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+\vspace{8mm}
+{\small\color{graytext}\textbf{Version 3 publication identifiers}\\
+GitHub: \GitHubPlaceholder\\
+DOI: \DOIPlaceholder}
+\end{document}
