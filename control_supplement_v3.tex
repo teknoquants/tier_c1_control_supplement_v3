@@ -1,7 +1,8 @@
 % SPDX-License-Identifier: MIT
-% Copyright (c) 2026 Roger Cooperman and A.E. Petrunina V.V.
-% GitHub: [GITHUB PLACEHOLDER]
-% DOI: [DOI PLACEHOLDER]
+% Copyright (c) 2027 Roger Cooperman and A.E. Petrunina V.V.
+% GitHub: https://github.com/teknoquants/tier_c1_control_supplement_v3
+% DOI: https://doi.org/10.5281/zenodo.25862555
+% alphaXiv: https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
 \usepackage{amsmath,amssymb,booktabs,array,tabularx,xcolor,fancyhdr,hyperref}
@@ -10,14 +11,15 @@
 \definecolor{graytext}{HTML}{DAB96D}
 \definecolor{light}{HTML}{241B09}
 \definecolor{bodygold}{HTML}{EED18D}
-\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={A Worked Control for Tier C1: Version 3},pdfauthor={Roger Cooperman and A.E. Petrunina V.V.},pdfsubject={Tier C1 validation protocol, Supplement S1; MIT License},pdfkeywords={MIT, Version 3, lattice Monte Carlo, [GITHUB PLACEHOLDER], [DOI PLACEHOLDER]}}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={A Worked Control for Tier C1: Version 3},pdfauthor={Roger Cooperman and A.E. Petrunina V.V.},pdfsubject={Tier C1 validation protocol, Supplement S1; MIT License},pdfkeywords={MIT, Version 3, lattice Monte Carlo, https://github.com/teknoquants/tier\_c1\_control\_supplement\_v3, https://doi.org/10.5281/zenodo.25862555, https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls}}
 \pagestyle{fancy}\fancyhf{}
 \lhead{\small\sffamily\color{graytext} XISOSIS | VALIDATION PROTOCOL}
 \rhead{\small\sffamily\color{graytext} SUPPLEMENT S1 | VERSION 3}
 \cfoot{\small\sffamily\color{graytext}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\newcommand{\GitHubPlaceholder}{[GITHUB PLACEHOLDER]}
-\newcommand{\DOIPlaceholder}{[DOI PLACEHOLDER]}
+\newcommand{\GitHubLink}{\url{https://github.com/teknoquants/tier_c1_control_supplement_v3}}
+\newcommand{\DOILink}{\url{https://doi.org/10.5281/zenodo.25862555}}
+\newcommand{\alphaXivLink}{\url{https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.13}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -59,11 +61,12 @@ MONTE CARLO CODES\par}
 {\normalsize\url{https://orcid.org/0009-0009-5011-2135}}\\[3mm]
 {\color{navy}\large\bfseries A.E. Petrunina V.V.}\\[-1pt]
 {\normalsize\url{https://orcid.org/0009-0002-4595-736X}}\\[4mm]
-{\normalsize Vienna \textperiodcentered\ 31 December 2026 \textperiodcentered\ Version 3 (draft for author review)}\\[1mm]
+{\normalsize Vienna \textperiodcentered\ 1 January 2027 \textperiodcentered\ Version 3 (draft for author review)}\\[1mm]
 {\small Version 2: 31 December 2026; version 1: 29 December 2026.}\\[4mm]
-{\large GitHub \quad\textbf{\color{navy}\GitHubPlaceholder}}\\[2pt]
-{\large DOI \quad\textbf{\color{navy}\DOIPlaceholder}}\\[3mm]
-{\small\textbf{\color{navy}MIT LICENSE} \quad Copyright \textcopyright\ 2026 Roger Cooperman and A.E. Petrunina V.V.\\
+{\large GitHub \quad{\normalsize\GitHubLink}}\\[2pt]
+{\large DOI \quad{\normalsize\DOILink}}\\[2pt]
+{\large alphaXiv \quad{\normalsize\alphaXivLink}}\\[3mm]
+{\small\textbf{\color{navy}MIT LICENSE} \quad Copyright \textcopyright\ 2027 Roger Cooperman and A.E. Petrunina V.V.\\
 Full licence text in the Appendix.}
 \end{center}
 \newpage
@@ -498,13 +501,13 @@ This supplement extends Section 8 of the benchmark protocol [1] and Version 2 of
 It computes exact rational sign probabilities, the scalar targets, the N7/N8 alternatives and the exhaustive reference geometry identities. It prints a JSON report, fails on an incorrect identity, and does not sample a Markov chain. A PASS from this script is analytical verification only, never a full L2 verdict.
 
 \sectionlabel{Publication checklist}
-Confirm author approval and the provenance of the review; implement and archive the complete production package; freeze and independently reproduce the calibration and tests; replace pending entries only with actual results and evidence; then assign the verified Version 3 DOI and release location. Citations and prior DOI strings have been retained from the supplied documents and have not been independently resolved during this revision. Version 3 publication identifiers: GitHub \GitHubPlaceholder; DOI \DOIPlaceholder. The manuscript and companion software are released under the MIT License; see the Appendix and repository LICENSE.
+Confirm author approval and the provenance of the review; implement and archive the complete production package; freeze and independently reproduce the calibration and tests; replace pending entries only with actual results and evidence; then assign the verified Version 3 DOI and release location. Citations and prior DOI strings have been retained from the supplied documents and have not been independently resolved during this revision. Version 3 publication identifiers: GitHub \GitHubLink; DOI \DOILink; alphaXiv \alphaXivLink. The manuscript and companion software are released under the MIT License; see the Appendix and repository LICENSE.
 
 \newpage
 \section*{Appendix. MIT License}
 {\color{navy}\large\bfseries MIT License\par}
 \vspace{2mm}
-Copyright \textcopyright\ 2026 Roger Cooperman and A.E. Petrunina V.V.
+Copyright \textcopyright\ 2027 Roger Cooperman and A.E. Petrunina V.V.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -514,6 +517,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 \vspace{8mm}
 {\small\color{graytext}\textbf{Version 3 publication identifiers}\\
-GitHub: \GitHubPlaceholder\\
-DOI: \DOIPlaceholder}
+GitHub: \GitHubLink\\
+DOI: \DOILink\\
+alphaXiv: \alphaXivLink}
 \end{document}

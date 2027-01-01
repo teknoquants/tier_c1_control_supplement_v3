@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Roger Cooperman and A.E. Petrunina V.V.
-# GitHub: [GITHUB PLACEHOLDER]
-# DOI: [DOI PLACEHOLDER]
+# Copyright (c) 2027 Roger Cooperman and A.E. Petrunina V.V.
+# GitHub: https://github.com/teknoquants/tier_c1_control_supplement_v3
+# DOI: https://doi.org/10.5281/zenodo.25862555
+# alphaXiv: https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls
 # See LICENSE for the full MIT License.
 """Independent, deterministic checks for Supplement S1 v3 (Python 3, stdlib only).
 
@@ -144,7 +145,7 @@ warmup_tv = {p: plaquette_warmup(beta[p]) for p in P}
 assert sum(warmup_tv.values()) < 1e-6, warmup_tv
 
 print(json.dumps({
- "publication": {"github": "[GITHUB PLACEHOLDER]", "doi": "[DOI PLACEHOLDER]", "license": "MIT", "copyright": "2026 Roger Cooperman and A.E. Petrunina V.V."},
+ "publication": {"github": "https://github.com/teknoquants/tier_c1_control_supplement_v3", "doi": "https://doi.org/10.5281/zenodo.25862555", "alphaxiv": "https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls", "license": "MIT", "copyright": "2027 Roger Cooperman and A.E. Petrunina V.V."},
  "scope":"analytic and exhaustive reference-geometry checks only; no sampling",
  "targets":targets, "variance_positive":V, "probability_no_flip":float(probs[-1]),
  "psi":psi, "N7_triple_negative_probability_null":str(base[(-1,-1,-1)]),

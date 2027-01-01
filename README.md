@@ -2,19 +2,20 @@
 
 **One Positive and Ten Negative Controls for Lattice Monte Carlo Codes**
 
-Roger Cooperman (ORCID [0009-0009-5011-2135](https://orcid.org/0009-0009-5011-2135)) and A.E. Petrunina V.V. (ORCID [0009-0002-4595-736X](https://orcid.org/0009-0002-4595-736X)), XISOSIS, Vienna, 31 December 2026.
+Roger Cooperman (ORCID [0009-0009-5011-2135](https://orcid.org/0009-0009-5011-2135)) and A.E. Petrunina V.V. (ORCID [0009-0002-4595-736X](https://orcid.org/0009-0002-4595-736X)), XISOSIS, Vienna, 1 January 2027.
 
 ## Publication identifiers
 
-- GitHub: **[GITHUB PLACEHOLDER]**
-- DOI: **[DOI PLACEHOLDER]**
-- Licence: **MIT** — Copyright (c) 2026 Roger Cooperman and A.E. Petrunina V.V.
+- GitHub: https://github.com/teknoquants/tier_c1_control_supplement_v3
+- DOI: https://doi.org/10.5281/zenodo.25862555
+- alphaXiv: https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls
+- Licence: **MIT** — Copyright (c) 2027 Roger Cooperman and A.E. Petrunina V.V.
 
 ## Status: draft for author review
 
 This version addresses the critical review of the Tier C1 benchmark protocol. It specifies ten negative controls, including N7–N10, a joint statistical calibration design, exact structural audits, and a reproducibility contract. The manuscript distinguishes earlier reported measurements from new analytical verification and proposed simulations.
 
-**The full Version 3 Monte Carlo driver, joint calibration, hold-out validation and independent execution have not been completed.** The checker in this package performs deterministic analytical and reference-geometry checks only; its PASS result is not a full L2 validation verdict. No new empirical benchmark results or Version 3 DOI are claimed.
+**The full Version 3 Monte Carlo driver, joint calibration, hold-out validation and independent execution have not been completed.** The checker in this package performs deterministic analytical and reference-geometry checks only; its PASS result is not a full L2 validation verdict. No new empirical benchmark results are claimed.
 
 ## Files
 
@@ -69,12 +70,14 @@ Run this before rebuilding the PDF or modifying files. These digests check archi
 
 ## Citation and licensing
 
-The Version 3 manuscript and its accompanying files are released under the MIT License. See the accompanying LICENSE file for the full licence text; the PDF includes the same text in its appendix. Copyright (c) 2026 Roger Cooperman and A.E. Petrunina V.V.
+The Version 3 manuscript and its accompanying files are released under the MIT License. See the accompanying LICENSE file for the full licence text; the PDF includes the same text in its appendix. Copyright (c) 2027 Roger Cooperman and A.E. Petrunina V.V.
 
-GitHub: [GITHUB PLACEHOLDER]
+GitHub: https://github.com/teknoquants/tier_c1_control_supplement_v3
 
-DOI: [DOI PLACEHOLDER]
+DOI: https://doi.org/10.5281/zenodo.25862555
 
-Replace these placeholders with the actual Version 3 repository URL and DOI after assignment. Update the publication metadata in the LaTeX source, the Python checker, and the README. Then rebuild the PDF, rerun the checker to update the JSON results, and regenerate SHA256SUMS. The prior DOI strings in the cited references refer to earlier publications and should not be replaced.
+alphaXiv: https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls
+
+The prior DOI strings in the cited references refer to earlier publications.
 
 The manuscript retains the evidence limitations of the supplied Version 3 draft; this restyling does not establish a new empirical validation result.

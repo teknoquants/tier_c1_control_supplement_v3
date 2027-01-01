@@ -1,9 +1,10 @@
 {
   "publication": {
-    "github": "[GITHUB PLACEHOLDER]",
-    "doi": "[DOI PLACEHOLDER]",
+    "github": "https://github.com/teknoquants/tier_c1_control_supplement_v3",
+    "doi": "https://doi.org/10.5281/zenodo.25862555",
+    "alphaxiv": "https://www.alphaxiv.org/abs/2701.lattice-monte-carlo-validation-controls",
     "license": "MIT",
-    "copyright": "2026 Roger Cooperman and A.E. Petrunina V.V."
+    "copyright": "2027 Roger Cooperman and A.E. Petrunina V.V."
   },
   "scope": "analytic and exhaustive reference-geometry checks only; no sampling",
   "targets": {
